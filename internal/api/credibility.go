@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"net/http"
 	"time"
 
@@ -129,4 +130,10 @@ func (s *Server) assetSupplyHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, history)
+}
+
+type Store interface {
+	LatestReporterReport(ctx context.Context, address string) (any, bool, error)
+	AssetReportCount(ctx context.Context, sac string) (int64, error)
+	AssetSupplyHistory(ctx context.Context, sac string) (any, error)
 }
