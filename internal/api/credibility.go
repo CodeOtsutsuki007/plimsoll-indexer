@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"net/http"
 	"time"
 
@@ -67,4 +68,72 @@ func (s *Server) credibilityWeights(w http.ResponseWriter, r *http.Request) {
 		out.Reporters = append(out.Reporters, item)
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+func isValidAddress(address string) bool {
+	return len(address) == 56 && (address[0] == 'G' || address[0] == 'C')
+}
+
+func failInvalidRequest(w http.ResponseWriter, msg string) {
+	writeJSON(w, http.StatusBadRequest, map[string]string{"error": msg})
+}
+
+func failNotFound(w http.ResponseWriter, msg string) {
+	writeJSON(w, http.StatusNotFound, map[string]string{"error": msg})
+}
+
+func (s *Server) latestReporterReport(w http.ResponseWriter, r *http.Request) {
+	address := r.PathValue("address")
+	if !isValidAddress(address) {
+		failInvalidRequest(w, "invalid reporter address")
+		return
+	}
+	report, found, err := s.Store.LatestReporterReport(r.Context(), address)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	if !found {
+		failNotFound(w, "reporter not found or no reports")
+		return
+	}
+	writeJSON(w, http.StatusOK, report)
+}
+
+func (s *Server) assetReportCount(w http.ResponseWriter, r *http.Request) {
+	sac, ok := parseSAC(w, r)
+	if !ok {
+		return
+	}
+	if !s.requireAsset(w, r, sac) {
+		return
+	}
+	count, err := s.Store.AssetReportCount(r.Context(), sac)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]int64{"count": count})
+}
+
+func (s *Server) assetSupplyHistory(w http.ResponseWriter, r *http.Request) {
+	sac, ok := parseSAC(w, r)
+	if !ok {
+		return
+	}
+	if !s.requireAsset(w, r, sac) {
+		return
+	}
+	history, err := s.Store.AssetSupplyHistory(r.Context(), sac)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, history)
+}
+
+type Store interface {
+	LatestReporterReport(ctx context.Context, address string) (any, bool, error)
+	AssetReportCount(ctx context.Context, sac string) (int64, error)
+	AssetSupplyHistory(ctx context.Context, sac string) (any, error)
 }
