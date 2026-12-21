@@ -36,7 +36,7 @@ func WatchMemoryUsage(ctx context.Context, maxMemoryMB int64, log *slog.Logger, 
 					runtime.ReadMemStats(&m2)
 					allocAfterGC := int64(m2.Alloc) / (1024 * 1024)
 					if allocAfterGC >= maxMemoryMB {
-						log.Crit("memory still exceeds limit after GC, aborting process", "alloc_mb", allocAfterGC, "max_mb", maxMemoryMB)
+						log.Error("memory still exceeds limit after GC, aborting process", "alloc_mb", allocAfterGC, "max_mb", maxMemoryMB)
 						panic("out of memory: exceeded MAX_MEMORY_MB")
 					}
 				}

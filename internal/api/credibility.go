@@ -133,6 +133,7 @@ func (s *Server) assetSupplyHistory(w http.ResponseWriter, r *http.Request) {
 }
 
 type Store interface {
+	AssetReporterStakes(ctx context.Context, sac string, minTier uint32) ([]coverage.ReporterStake, error)
 	LatestReporterReport(ctx context.Context, address string) (any, bool, error)
 	AssetReportCount(ctx context.Context, sac string) (int64, error)
 	AssetSupplyHistory(ctx context.Context, sac string) (any, error)
