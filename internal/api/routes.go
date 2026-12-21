@@ -590,6 +590,42 @@ responses:
 		},
 		{
 			Method:  "GET",
+			Pattern: "/v1/assets/{sac}/reports/count",
+			Handle:  (*Server).reportCount,
+			Doc: `
+summary: Get the total number of reserve reports for an asset without the list
+operationId: getReportCount
+parameters:
+  - $ref: '#/components/parameters/SAC'
+responses:
+  '200':
+    description: Report count
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            count:
+              type: integer
+              format: int64
+              minimum: 0
+          required:
+            - count
+  '400':
+    description: sac is not a contract strkey
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'
+  '404':
+    description: Asset not found
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'`,
+		},
+		{
+			Method:  "GET",
 			Pattern: "/v1/assets/{sac}/reports",
 			Handle:  (*Server).reportHistory,
 			Doc: `
@@ -1239,6 +1275,31 @@ responses:
       application/json:
         schema:
           $ref: '#/components/schemas/ErrorResponse'`,
+		},
+		{
+			Method:  "GET",
+			Pattern: "/v1/reporters/{address}/reports/latest",
+			Handle:  (*Server).latestReporterReport,
+			Doc: `
+summary: Get the most recent reserve report by a reporter
+operationId: getLatestReporterReport
+parameters:
+  - $ref: '#/components/parameters/ReporterAddress'
+responses:
+  '200':
+    description: Most recent reserve report by the reporter
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/Report'
+  '400':
+    $ref: '#/components/responses/InvalidRequest'
+  '404':
+    description: No reporter or no reports found
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'`
 		},
 		{
 			Method:  "GET",

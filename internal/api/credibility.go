@@ -68,3 +68,33 @@ func (s *Server) credibilityWeights(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, out)
 }
+
+func isValidAddress(address string) bool {
+	return len(address) == 56 && (address[0] == 'G' || address[0] == 'C')
+}
+
+func failInvalidRequest(w http.ResponseWriter, msg string) {
+	writeJSON(w, http.StatusBadRequest, map[string]string{"error": msg})
+}
+
+func failNotFound(w http.ResponseWriter, msg string) {
+	writeJSON(w, http.StatusNotFound, map[string]string{"error": msg})
+}
+
+func (s *Server) latestReporterReport(w http.ResponseWriter, r *http.Request) {
+	address := r.PathValue("address")
+	if !isValidAddress(address) {
+		failInvalidRequest(w, "invalid reporter address")
+		return
+	}
+	report, found, err := s.Store.LatestReporterReport(r.Context(), address)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	if !found {
+		failNotFound(w, "reporter not found or no reports")
+		return
+	}
+	writeJSON(w, http.StatusOK, report)
+}
