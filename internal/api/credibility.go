@@ -1,7 +1,6 @@
 package api
 
 import (
-	"context"
 	"net/http"
 	"time"
 
@@ -88,16 +87,16 @@ func (s *Server) latestReporterReport(w http.ResponseWriter, r *http.Request) {
 		failInvalidRequest(w, "invalid reporter address")
 		return
 	}
-	report, found, err := s.Store.LatestReporterReport(r.Context(), address)
+	reports, err := s.Store.ReporterReports(r.Context(), address)
 	if err != nil {
 		s.fail(w, err)
 		return
 	}
-	if !found {
+	if len(reports) == 0 {
 		failNotFound(w, "reporter not found or no reports")
 		return
 	}
-	writeJSON(w, http.StatusOK, report)
+	writeJSON(w, http.StatusOK, reports[0])
 }
 
 func (s *Server) assetReportCount(w http.ResponseWriter, r *http.Request) {
@@ -108,7 +107,7 @@ func (s *Server) assetReportCount(w http.ResponseWriter, r *http.Request) {
 	if !s.requireAsset(w, r, sac) {
 		return
 	}
-	count, err := s.Store.AssetReportCount(r.Context(), sac)
+	count, err := s.Store.ReportHistoryCount(r.Context(), sac)
 	if err != nil {
 		s.fail(w, err)
 		return
@@ -121,20 +120,17 @@ func (s *Server) assetSupplyHistory(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	limit, ok := parseLimit(w, r)
+	if !ok {
+		return
+	}
 	if !s.requireAsset(w, r, sac) {
 		return
 	}
-	history, err := s.Store.AssetSupplyHistory(r.Context(), sac)
+	history, err := s.Store.SupplyHistory(r.Context(), sac, limit)
 	if err != nil {
 		s.fail(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, history)
-}
-
-type Store interface {
-	AssetReporterStakes(ctx context.Context, sac string, minTier uint32) ([]coverage.ReporterStake, error)
-	LatestReporterReport(ctx context.Context, address string) (any, bool, error)
-	AssetReportCount(ctx context.Context, sac string) (int64, error)
-	AssetSupplyHistory(ctx context.Context, sac string) (any, error)
 }

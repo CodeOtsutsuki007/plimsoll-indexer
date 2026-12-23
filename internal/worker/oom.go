@@ -14,7 +14,7 @@ func WatchMemoryUsage(ctx context.Context, maxMemoryMB int64, log *slog.Logger, 
 	}
 
 	ctx, cancel := context.WithCancel(ctx)
-	stopChan := make(chan struct{}) 
+	stopChan := make(chan struct{})
 
 	go func() {
 		ticker := time.NewTicker(interval)

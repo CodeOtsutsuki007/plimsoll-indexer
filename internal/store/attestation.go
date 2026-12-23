@@ -78,8 +78,8 @@ func (s *Store) LatestReporterReport(ctx context.Context, address string) (any, 
 		ORDER BY as_of DESC, id DESC
 		LIMIT 1`, address).Scan(&r.ID, &r.SAC, &r.AsOf, &r.Amount)
 	if errors.Is(err, pgx.ErrNoRows) {
-	return nil, false, nil
-}
+		return nil, false, nil
+	}
 	if err != nil {
 		return nil, false, fmt.Errorf("latest reporter report for %s: %w", address, err)
 	}
@@ -92,7 +92,7 @@ func (s *Store) AssetReportCount(ctx context.Context, sac string) (int64, error)
 	err := s.pool.QueryRow(ctx, `SELECT count(*) FROM reports WHERE sac = $1`, sac).Scan(&count)
 	if err != nil {
 		return 0, fmt.Errorf("asset report count for %s: %w", sac, err)
-}
+	}
 	return count, nil
 }
 
