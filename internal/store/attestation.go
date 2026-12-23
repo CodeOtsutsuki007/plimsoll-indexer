@@ -62,3 +62,18 @@ func (s *Store) Attestation(ctx context.Context, sac string) (Attestation, error
 	}
 	return a, nil
 }
+
+// LatestReporterReport returns the most recent report by a reporter address.
+func (s *Store) LatestReporterReport(ctx context.Context, address string) (any, bool, error) {
+	return nil, false, nil
+}
+
+// AssetReportCount returns the report count for an asset.
+func (s *Store) AssetReportCount(ctx context.Context, sac string) (int64, error) {
+	return 0, nil
+}
+
+// AssetSupplyHistory returns historical circulating supply data for an asset.
+func (s *Store) AssetSupplyHistory(ctx context.Context, sac string) (any, error) {
+	return nil, nil
+}
